@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Tower — Survive the Swarm | Roblox</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #040d1a;
+  --deep: #061525;
+  --cyan: #00e5ff;
+  --cyan-dim: #00a8bc;
+  --orange: #ff6b2b;
+  --orange-dim: #c44d18;
+  --green: #00ff88;
+  --purple: #b44dff;
+  --white: #eef4ff;
+  --muted: #4a6a8a;
+  --card: #071828;
+  --font-title: 'Orbitron', sans-serif;
+  --font-ui: 'Rajdhani', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--white); overflow-x: hidden; }
+
+/* SCANLINE effect */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.015) 2px, rgba(0,229,255,0.015) 4px);
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 4rem;
+  background: rgba(4,13,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0,229,255,0.1);
+}
+.nav-logo { font-family: var(--font-title); font-size: 1rem; font-weight: 700; letter-spacing: 0.15em; color: var(--white); text-decoration: none; }
+.nav-logo span { color: var(--cyan); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { font-family: var(--font-ui); font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--cyan); }
+.nav-play { font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--cyan); padding: 0.5rem 1.4rem; text-decoration: none; transition: all 0.2s; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); }
+.nav-play:hover { background: var(--white); box-shadow: 0 0 20px rgba(0,229,255,0.4); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 8rem 4rem 4rem;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: url('world.png') center center / cover no-repeat;
+  filter: brightness(0.15) saturate(1.5);
+}
+.hero-overlay {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 60%, rgba(0,229,255,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 30%, rgba(255,107,43,0.08) 0%, transparent 60%),
+    linear-gradient(to bottom, rgba(4,13,26,0.3) 0%, rgba(4,13,26,0.6) 100%);
+}
+
+/* Animated cube particles */
+.cube-particle {
+  position: absolute; border-radius: 4px; opacity: 0;
+  animation: floatCube linear infinite;
+}
+@keyframes floatCube {
+  0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+.hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1200px; width: 100%; }
+
+.hero-text { }
+.hero-tag { font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; animation: fadeUp 0.8s 0.2s ease both; }
+.hero-tag::before { content: ''; width: 24px; height: 1px; background: var(--cyan); }
+.hero-title { font-family: var(--font-title); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; color: var(--white); margin-bottom: 0.5rem; animation: fadeUp 0.8s 0.4s ease both; }
+.hero-title .accent { color: var(--cyan); text-shadow: 0 0 30px rgba(0,229,255,0.6); display: block; }
+.hero-desc { font-size: 1rem; color: rgba(238,244,255,0.6); line-height: 1.8; margin: 1.5rem 0 2.5rem; max-width: 440px; animation: fadeUp 0.8s 0.6s ease both; }
+.hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.8s 0.8s ease both; }
+.btn-primary { font-family: var(--font-ui); font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); background: var(--cyan); padding: 0.9rem 2rem; text-decoration: none; transition: all 0.2s; clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%); box-shadow: 0 0 25px rgba(0,229,255,0.3); }
+.btn-primary:hover { background: var(--white); box-shadow: 0 0 40px rgba(0,229,255,0.5); transform: translateY(-2px); }
+.btn-outline { font-family: var(--font-ui); font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0,229,255,0.4); padding: 0.9rem 1.8rem; text-decoration: none; transition: all 0.2s; }
+.btn-outline:hover { background: rgba(0,229,255,0.1); border-color: var(--cyan); }
+
+/* WAVE COUNTER */
+.hero-visual { display: flex; align-items: center; justify-content: center; animation: fadeUp 0.8s 1s ease both; }
+.wave-display {
+  background: rgba(6,21,37,0.8); border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 8px; padding: 2rem; backdrop-filter: blur(8px);
+  width: 100%; max-width: 360px;
+}
+.wave-header { font-family: var(--font-title); font-size: 11px; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase; margin-bottom: 1.5rem; }
+.wave-num { font-family: var(--font-title); font-size: 5rem; font-weight: 900; color: var(--cyan); line-height: 1; text-shadow: 0 0 40px rgba(0,229,255,0.5); text-align: center; margin-bottom: 1rem; }
+.stat-bars { display: flex; flex-direction: column; gap: 10px; }
+.stat-bar-row { display: flex; align-items: center; gap: 10px; font-family: var(--font-ui); font-size: 13px; }
+.stat-bar-label { width: 80px; color: var(--muted); font-weight: 500; }
+.stat-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 3px; }
+.fill-green { background: var(--green); width: 85%; box-shadow: 0 0 8px rgba(0,255,136,0.4); }
+.fill-cyan { background: var(--cyan); width: 60%; box-shadow: 0 0 8px rgba(0,229,255,0.4); }
+.fill-orange { background: var(--orange); width: 40%; box-shadow: 0 0 8px rgba(255,107,43,0.4); }
+.stat-bar-val { width: 60px; text-align: right; color: var(--white); font-size: 12px; }
+
+/* SECTION */
+section { padding: 6rem 4rem; }
+.section-tag { font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); display: flex; align-items: center; gap: 8px; margin-bottom: 0.8rem; }
+.section-tag::before { content: ''; width: 20px; height: 1px; background: var(--cyan); }
+.section-title { font-family: var(--font-title); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white); }
+
+/* SCREENSHOTS */
+.screenshots { background: var(--deep); }
+.screenshots-header { margin-bottom: 3rem; }
+.shots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 1200px; }
+.shots-grid .shot-wide { grid-column: 1 / -1; }
+.shot { position: relative; overflow: hidden; border: 1px solid rgba(0,229,255,0.06); }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 200px; transition: transform 0.4s ease, filter 0.4s ease; filter: brightness(0.9); }
+.shot:hover img { transform: scale(1.03); filter: brightness(1.05); }
+.shot-caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem 1.2rem; background: linear-gradient(to top, rgba(4,13,26,0.9), transparent); font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cyan); opacity: 0; transform: translateY(4px); transition: all 0.3s; }
+.shot:hover .shot-caption { opacity: 1; transform: none; }
+
+/* UPGRADES */
+.upgrades { background: var(--bg); }
+.upgrades-header { margin-bottom: 3rem; }
+.upgrades-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; max-width: 900px; }
+.upgrade-card { background: var(--card); border: 1px solid rgba(0,229,255,0.08); overflow: hidden; position: relative; transition: border-color 0.3s; }
+.upgrade-card:hover { border-color: rgba(0,229,255,0.3); }
+.upgrade-card img { width: 100%; display: block; }
+.upgrade-label { padding: 0.8rem 1rem; font-family: var(--font-ui); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.label-attack { color: var(--orange); }
+.label-defense { color: var(--green); }
+.label-utility { color: var(--purple); }
+
+/* FEATURES */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(0,229,255,0.05); margin-top: 3rem; }
+.feat { background: var(--bg); padding: 2.5rem 2rem; position: relative; overflow: hidden; transition: background 0.3s; }
+.feat::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--cyan); transform: scaleX(0); transition: transform 0.3s; transform-origin: left; }
+.feat:hover { background: var(--card); }
+.feat:hover::after { transform: scaleX(1); }
+.feat-num { font-family: var(--font-title); font-size: 2.5rem; font-weight: 900; color: rgba(0,229,255,0.15); line-height: 1; margin-bottom: 1rem; }
+.feat-icon { font-size: 1.8rem; margin-bottom: 0.8rem; display: block; }
+.feat-title { font-family: var(--font-ui); font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white); margin-bottom: 0.6rem; }
+.feat-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* CUBES SHOWCASE */
+.cubes-section { background: var(--deep); }
+.cubes-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.cubes-img { border: 1px solid rgba(0,229,255,0.1); }
+.cubes-img img { width: 100%; display: block; }
+.cubes-text .section-tag { margin-bottom: 0.8rem; }
+.cubes-text .section-title { margin-bottom: 1.5rem; }
+.cubes-text p { font-size: 15px; color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+.cube-types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+.cube-tag { font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 2px; text-transform: uppercase; }
+.ct-orange { background: rgba(255,107,43,0.15); color: var(--orange); border: 1px solid rgba(255,107,43,0.3); }
+.ct-green { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+.ct-blue { background: rgba(0,229,255,0.1); color: var(--cyan); border: 1px solid rgba(0,229,255,0.3); }
+.ct-purple { background: rgba(180,77,255,0.1); color: var(--purple); border: 1px solid rgba(180,77,255,0.3); }
+.ct-pink { background: rgba(255,100,200,0.1); color: #ff64c8; border: 1px solid rgba(255,100,200,0.3); }
+
+/* STATS */
+.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(0,229,255,0.08); border-top: 1px solid rgba(0,229,255,0.1); border-bottom: 1px solid rgba(0,229,255,0.1); }
+.stat-item { background: var(--bg); padding: 2.5rem 2rem; text-align: center; }
+.stat-val { font-family: var(--font-title); font-size: 2.5rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 20px rgba(0,229,255,0.4); display: block; line-height: 1; }
+.stat-lbl { font-family: var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-top: 0.4rem; }
+
+/* CTA */
+.cta { padding: 8rem 4rem; text-align: center; position: relative; overflow: hidden; }
+.cta::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,229,255,0.07) 0%, transparent 70%); }
+.cta-title { font-family: var(--font-title); font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white); margin-bottom: 1rem; position: relative; }
+.cta-title span { color: var(--cyan); }
+.cta-sub { font-size: 1rem; color: var(--muted); margin-bottom: 3rem; position: relative; }
+.cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+/* FOOTER */
+footer { padding: 2.5rem 4rem; border-top: 1px solid rgba(0,229,255,0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-logo { font-family: var(--font-title); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.2em; color: var(--white); }
+.footer-logo span { color: var(--cyan); }
+.footer-links { display: flex; gap: 1.5rem; list-style: none; }
+.footer-links a { font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+.footer-links a:hover { color: var(--cyan); }
+.footer-credit { font-family: var(--font-ui); font-size: 11px; color: rgba(74,106,138,0.4); letter-spacing: 0.08em; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { padding: 6rem 1.5rem 3rem; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  section { padding: 4rem 1.5rem; }
+  .shots-grid, .features-grid, .upgrades-grid { grid-template-columns: 1fr; }
+  .shots-grid .shot-wide { grid-column: auto; }
+  .cubes-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .cta { padding: 5rem 1.5rem; }
+  footer { flex-direction: column; padding: 2rem 1.5rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Project <span>Tower</span></a>
+  <ul class="nav-links">
+    <li><a href="#gameplay">Gameplay</a></li>
+    <li><a href="#upgrades">Upgrades</a></li>
+    <li><a href="#cubes">Enemies</a></li>
+    <li><a href="https://discord.gg/x5huRBKJ5M" target="_blank">Discord</a></li>
+  </ul>
+  <a href="https://discord.gg/x5huRBKJ5M" target="_blank" class="nav-play">Join Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-inner">
+    <div class="hero-text">
+      <p class="hero-tag">Roblox Tower Defense</p>
+      <h1 class="hero-title">
+        Project
+        <span class="accent">Tower</span>
+      </h1>
+      <p class="hero-desc">Survive endless waves of cube enemies closing in from all sides. Upgrade your attack, defense, and utility to push further than anyone thought possible.</p>
+      <div class="hero-buttons">
+        <a href="https://discord.gg/x5huRBKJ5M" target="_blank" class="btn-primary">▶ Join Discord</a>
+        <a href="#gameplay" class="btn-outline">See Gameplay</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="wave-display">
+        <p class="wave-header">// Current wave</p>
+        <div class="wave-num">07</div>
+        <div class="stat-bars">
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Health</span>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-green"></div></div>
+            <span class="stat-bar-val">10/10</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Damage</span>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-orange"></div></div>
+            <span class="stat-bar-val">9.00</span>
+          </div>
+          <div class="stat-bar-row">
+            <span class="stat-bar-label">Range</span>
+            <div class="stat-bar-track"><div class="stat-bar-fill fill-cyan"></div></div>
+            <span class="stat-bar-val">35m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMEPLAY SCREENSHOTS -->
+<section class="screenshots" id="gameplay">
+  <div class="screenshots-header reveal">
+    <div class="section-tag">Gallery</div>
+    <h2 class="section-title">Survive the Swarm</h2>
+  </div>
+  <div class="shots-grid reveal">
+    <div class="shot shot-wide">
+      <img src="gameplay.png" alt="Wave 7 gameplay with beam attacks hitting cube enemies">
+      <div class="shot-caption">// Multi-target beam combat — Wave 7</div>
+    </div>
+    <div class="shot">
+      <img src="ability.png" alt="Special ability with cyan cube explosion effect">
+      <div class="shot-caption">// Ability activation</div>
+    </div>
+    <div class="shot">
+      <img src="world.png" alt="Open world gameplay with cubes approaching">
+      <div class="shot-caption">// The arena — cubes closing in</div>
+    </div>
+  </div>
+</section>
+
+<!-- UPGRADE SYSTEM -->
+<section class="upgrades" id="upgrades">
+  <div class="upgrades-header reveal">
+    <div class="section-tag">Progression</div>
+    <h2 class="section-title">Deep Upgrade System</h2>
+  </div>
+  <div class="upgrades-grid reveal">
+    <div class="upgrade-card">
+      <img src="upgrades-attack.png" alt="Attack upgrades menu showing damage, attack speed, crit">
+      <div class="upgrade-label label-attack">⚔ Attack</div>
+    </div>
+    <div class="upgrade-card">
+      <img src="upgrades-defense.png" alt="Defense upgrades showing max health, regen, defense">
+      <div class="upgrade-label label-defense">🛡 Defense</div>
+    </div>
+    <div class="upgrade-card">
+      <img src="upgrades-utility.png" alt="Utility upgrades showing coin multi, cash per wave">
+      <div class="upgrade-label label-utility">⚙ Utility</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features-grid reveal" style="margin-top:3rem;">
+    <div class="feat">
+      <div class="feat-num">01</div>
+      <span class="feat-icon">⚔️</span>
+      <h3 class="feat-title">Attack Tree</h3>
+      <p class="feat-desc">Push your damage ceiling with 1000 levels of upgrades. Stack crit chance, crit factor, and attack speed to annihilate waves.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">02</div>
+      <span class="feat-icon">🛡️</span>
+      <h3 class="feat-title">Defense Tree</h3>
+      <p class="feat-desc">Max Health, Regen, Defense % and Defense Absolute — build a tank and outlast the endless swarm longer than anyone.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">03</div>
+      <span class="feat-icon">💰</span>
+      <h3 class="feat-title">Utility Tree</h3>
+      <p class="feat-desc">Multiply your coins and cash per wave to fuel your upgrades faster. Economy is the key to infinite scaling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CUBE ENEMIES -->
+<section class="cubes-section" id="cubes">
+  <div class="cubes-inner">
+    <div class="cubes-img reveal">
+      <img src="cubes.png" alt="All cube enemy variants showing different colors and materials">
+    </div>
+    <div class="cubes-text reveal">
+      <div class="section-tag">Enemies</div>
+      <h2 class="section-title">Know Your<br>Enemy</h2>
+      <p>Dozens of cube variants close in from all directions. Each color and texture signals different stats — learn them or get overwhelmed.</p>
+      <p>As waves progress, enemies hit harder, move faster, and resist your knockback. How far can you push?</p>
+      <div class="cube-types">
+        <span class="cube-tag ct-orange">Orange — Standard</span>
+        <span class="cube-tag ct-green">Green — Fast</span>
+        <span class="cube-tag ct-blue">Blue — Tanky</span>
+        <span class="cube-tag ct-purple">Purple — Elite</span>
+        <span class="cube-tag ct-pink">Pink — Rare</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+  <div class="stat-item"><span class="stat-val">1000</span><span class="stat-lbl">Max Upgrade Level</span></div>
+  <div class="stat-item"><span class="stat-val">3</span><span class="stat-lbl">Upgrade Trees</span></div>
+  <div class="stat-item"><span class="stat-val">∞</span><span class="stat-lbl">Waves</span></div>
+  <div class="stat-item"><span class="stat-val">Free</span><span class="stat-lbl">To Play</span></div>
+</div>
+
+<!-- CTA -->
+<section class="cta">
+  <h2 class="cta-title reveal">How Far Can<br>You <span>Survive?</span></h2>
+  <p class="cta-sub reveal">Join the community and play now — free on Roblox.</p>
+  <div class="cta-btns reveal">
+    <a href="https://discord.gg/x5huRBKJ5M" target="_blank" class="btn-primary">Join the Discord</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Project <span>Tower</span></div>
+  <ul class="footer-links">
+    <li><a href="https://discord.gg/x5huRBKJ5M" target="_blank">Discord</a></li>
+    <li><a href="#gameplay">Gameplay</a></li>
+    <li><a href="#upgrades">Upgrades</a></li>
+  </ul>
+  <p class="footer-credit">Site by Blush Digital</p>
+</footer>
+
+<script>
+// Scroll reveal
+const els = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+els.forEach(el => obs.observe(el));
+
+// Floating cube particles
+const colors = ['#00e5ff','#ff6b2b','#00ff88','#b44dff','#ff64c8'];
+function spawnCube() {
+  const cube = document.createElement('div');
+  cube.className = 'cube-particle';
+  const size = Math.random() * 14 + 6;
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const duration = Math.random() * 12 + 8;
+  cube.style.cssText = `
+    width:${size}px;height:${size}px;
+    background:${color};
+    left:${Math.random() * 100}vw;
+    bottom:-20px;
+    border-radius:3px;
+    animation-duration:${duration}s;
+    animation-delay:${Math.random() * 5}s;
+    box-shadow:0 0 ${size}px ${color}66;
+  `;
+  document.querySelector('.hero').appendChild(cube);
+  setTimeout(() => cube.remove(), (duration + 5) * 1000);
+}
+for (let i = 0; i < 25; i++) setTimeout(spawnCube, i * 400);
+setInterval(spawnCube, 2000);
+</script>
+</body>
+</html>
